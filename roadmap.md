@@ -1,5 +1,7 @@
 # Project import
 
+- [x] Add bounded Error 233404 recovery; 15 focused tests pass and browser test video reloads and resumes. Live provider/Fire Stick verification remains blocked by signed-in access.
+
 - [x] Copy current GitHub app and bundled assets without redesigning.
 - [x] Connect Cloud schema, viewing profiles, history, and parties.
 - [x] Keep username-only signup with immediate confirmation and Google; no email recovery.

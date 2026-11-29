@@ -1,6 +1,7 @@
 import { AstraRelayTransport } from "./transport";
 import { playerLog, shortUrl } from "@/lib/player-log";
 import { getPlaybackAutoPrefs, tryAutoSkipInDocument } from "@/lib/playback-automation";
+import { createPlayerRecovery } from "@/lib/player-recovery";
 
 type Frame = { go: (url: string) => void; hooks: { init: { post: unknown } } };
 type Controller = { wait: () => Promise<void>; createFrame: (iframe: HTMLIFrameElement) => Frame; setupMessagePort: () => void; guardServiceWorkerRevive: boolean };
@@ -53,16 +54,19 @@ async function mediaGrant(): Promise<string> {
     return grant;
   } catch { return ""; }
 }
-export async function openProxied(iframe: HTMLIFrameElement, url: string, active: () => boolean): Promise<void> {
+export async function openProxied(iframe: HTMLIFrameElement, url: string, active: () => boolean, exhausted: () => void): Promise<(() => void) | undefined> {
   const [c, grant] = await Promise.all([controller(), mediaGrant()]);
   const referer = `${new URL(url).origin}/`;
   if (!active()) return;
   c.guardServiceWorkerRevive = false;
   c.setupMessagePort();
   const frame = c.createFrame(iframe);
+  const recovery = createPlayerRecovery({ active, reload: () => frame.go(url), exhausted, log: message => playerLog("warn", message) });
   const runtime = (globalThis as unknown as Record<string, { Tap: { tap: (hook: unknown, callback: (event: { window: Window }) => void) => void } }>)["$scramjet"];
   playerLog("info", grant ? "Safari media grant ready" : "No Safari media grant (native video will bypass the relay)");
   runtime?.Tap.tap(frame.hooks.init.post, ({ window: win }) => {
+    if (!active()) return;
+    recovery.attach(win);
     // Read real playback time from the relay's video, including paused/seeked playback.
     let reportedAt = 0;
     for (const event of ["timeupdate", "pause", "seeked", "ended"]) {
@@ -179,4 +183,5 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
     }, true);
   });
   frame.go(url);
+  return recovery.dispose;
 }

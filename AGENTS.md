@@ -33,3 +33,6 @@ use the editor.
 - Preserve imported TanStack pages and bundled assets while retaining target framework versions and generated Cloud clients; this avoids replacing the fixed source or carrying old backend bindings.
 - Gate content under the shared client-only authenticated layout and keep relay handlers independently authenticated; browser sessions cannot authenticate SSR.
 - Keep username identity records minimal and private, and enforce profile ownership in watch-progress policies; client-supplied profile IDs cannot grant access.
+
+## Playback recovery
+- Keep embed-error recovery in a browser-only, per-stream coordinator with bounded retries and cleanup; this prevents unrelated frames and persistent provider failures from causing reload loops.
