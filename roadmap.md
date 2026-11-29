@@ -1,5 +1,7 @@
 # Project import
 
+- [ ] Add live sports browsing and protected playback using an operating provider; Streamed is closed, replacement feed under verification.
+
 - [x] Prevent playback 404 escapes and stale setups on rapid dub/sub switching; browser relay redirect is blocked, provider history stays intact, and teardown is tested. Live Fire Stick/provider playback still needs user verification.
 
 - [x] Add bounded Error 233404 recovery; 15 focused tests pass and browser test video reloads and resumes. Live provider/Fire Stick verification remains blocked by signed-in access.

@@ -6,7 +6,7 @@ import { StreamPlayer } from "./StreamPlayer";
 export const img = (p?: string | null, size = "w500") => (p ? `https://image.tmdb.org/t/p/${size}${p}` : "");
 
 const nav = [
-  ["/", "Home"], ["/movies", "Movies"], ["/tv", "TV"], ["/anime", "Anime"], ["/reels", "Reels"], ["/party", "Parties"],
+  ["/", "Home"], ["/movies", "Movies"], ["/tv", "TV"], ["/anime", "Anime"], ["/sports", "Sports"], ["/reels", "Reels"], ["/party", "Parties"],
 ] as const;
 
 export function Logo() {
@@ -32,7 +32,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
       <header className="sticky top-0 z-50 px-3 sm:px-5 pt-2">
         <div className="flex items-center gap-3 rounded-full border border-border/60 bg-background/70 backdrop-blur-xl px-2 pl-3 h-12">
           <Logo />
-          <nav className="hidden md:flex gap-0.5 ml-2">
+          <nav className="hidden lg:flex gap-0.5 ml-2">
             {nav.map(([to, label]) => (
               <Link key={to} to={to} className="px-3 h-8 inline-flex items-center rounded-full text-[13px] font-semibold text-muted-foreground hover:text-foreground" activeProps={{ className: "bg-secondary !text-foreground" }} activeOptions={{ exact: to === "/" }}>{label}</Link>
             ))}
@@ -46,7 +46,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
           </form>
           <ProfileButton />
         </div>
-        <nav className="md:hidden flex gap-1 overflow-x-auto mt-2">
+        <nav className="lg:hidden flex gap-1 overflow-x-auto mt-2">
           {nav.map(([to, label]) => <Link key={to} to={to} className="px-3 h-8 shrink-0 inline-flex items-center rounded-full text-xs font-semibold bg-secondary/70" activeProps={{ className: "!bg-foreground text-background" }} activeOptions={{ exact: to === "/" }}>{label}</Link>)}
         </nav>
       </header>

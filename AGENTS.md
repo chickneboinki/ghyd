@@ -37,3 +37,7 @@ use the editor.
 ## Playback recovery
 - Keep embed-error recovery in a browser-only, per-stream coordinator with bounded retries and cleanup; this prevents unrelated frames and persistent provider failures from causing reload loops.
 - Apply player navigation sandbox CSP at the final relay response hook and dispose frame registrations and listeners on source changes; upstream policies are stripped and obsolete frames must not affect playback.
+
+## Live sports
+- Keep sports schedules in an authenticated, cached server function with browser-safe DTOs and a shared query; this limits provider requests and keeps external data out of account storage.
+- Validate provider embeds and force sports playback through the existing relay; this preserves navigation isolation and source-switch cleanup.

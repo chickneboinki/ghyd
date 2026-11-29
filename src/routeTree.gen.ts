@@ -21,6 +21,7 @@ import { Route as AuthenticatedProfilesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedReelsRouteImport } from './routes/_authenticated/reels'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedSportsRouteImport } from './routes/_authenticated/sports'
 import { Route as AuthenticatedTvRouteImport } from './routes/_authenticated/tv'
 import { Route as ApiMediaRouteImport } from './routes/api/media'
 import { Route as ApiProxyRouteImport } from './routes/api/proxy'
@@ -32,6 +33,7 @@ import { Route as AuthenticatedPartyIdRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedTvIdRouteImport } from './routes/_authenticated/tv_.$id'
 import { Route as AuthenticatedWatchIdRouteImport } from './routes/_authenticated/watch_.$id'
 import { Route as AuthenticatedWatch1280115RouteImport } from './routes/_authenticated/watch_.1280115'
+import { Route as AuthenticatedWatchSportsIdRouteImport } from './routes/_authenticated/watch_.sports.$id'
 import { Route as AuthenticatedWatchTvIdRouteImport } from './routes/_authenticated/watch_.tv.$id'
 import { Route as AuthenticatedWatchIdSERouteImport } from './routes/_authenticated/watch_.$id.$s.$e'
 
@@ -94,6 +96,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSportsRoute = AuthenticatedSportsRouteImport.update({
+  id: '/sports',
+  path: '/sports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTvRoute = AuthenticatedTvRouteImport.update({
   id: '/tv',
   path: '/tv',
@@ -152,6 +159,12 @@ const AuthenticatedWatch1280115Route =
     path: '/watch/1280115',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWatchSportsIdRoute =
+  AuthenticatedWatchSportsIdRouteImport.update({
+    id: '/watch_/sports/$id',
+    path: '/watch/sports/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWatchTvIdRoute = AuthenticatedWatchTvIdRouteImport.update({
   id: '/watch_/tv/$id',
   path: '/watch/tv/$id',
@@ -175,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/reels': typeof AuthenticatedReelsRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/sports': typeof AuthenticatedSportsRoute
   '/tv': typeof AuthenticatedTvRoute
   '/api/media': typeof ApiMediaRoute
   '/api/proxy': typeof ApiProxyRoute
@@ -186,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/tv/$id': typeof AuthenticatedTvIdRoute
   '/watch/$id': typeof AuthenticatedWatchIdRouteWithChildren
   '/watch/1280115': typeof AuthenticatedWatch1280115Route
+  '/watch/sports/$id': typeof AuthenticatedWatchSportsIdRoute
   '/watch/tv/$id': typeof AuthenticatedWatchTvIdRoute
   '/watch/$id/$s/$e': typeof AuthenticatedWatchIdSERoute
 }
@@ -200,6 +215,7 @@ export interface FileRoutesByTo {
   '/reels': typeof AuthenticatedReelsRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/sports': typeof AuthenticatedSportsRoute
   '/tv': typeof AuthenticatedTvRoute
   '/api/media': typeof ApiMediaRoute
   '/api/proxy': typeof ApiProxyRoute
@@ -212,6 +228,7 @@ export interface FileRoutesByTo {
   '/tv/$id': typeof AuthenticatedTvIdRoute
   '/watch/$id': typeof AuthenticatedWatchIdRouteWithChildren
   '/watch/1280115': typeof AuthenticatedWatch1280115Route
+  '/watch/sports/$id': typeof AuthenticatedWatchSportsIdRoute
   '/watch/tv/$id': typeof AuthenticatedWatchTvIdRoute
   '/watch/$id/$s/$e': typeof AuthenticatedWatchIdSERoute
 }
@@ -228,6 +245,7 @@ export interface FileRoutesById {
   '/_authenticated/reels': typeof AuthenticatedReelsRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/sports': typeof AuthenticatedSportsRoute
   '/_authenticated/tv': typeof AuthenticatedTvRoute
   '/api/media': typeof ApiMediaRoute
   '/api/proxy': typeof ApiProxyRoute
@@ -240,6 +258,7 @@ export interface FileRoutesById {
   '/_authenticated/tv_/$id': typeof AuthenticatedTvIdRoute
   '/_authenticated/watch_/$id': typeof AuthenticatedWatchIdRouteWithChildren
   '/_authenticated/watch_/1280115': typeof AuthenticatedWatch1280115Route
+  '/_authenticated/watch_/sports/$id': typeof AuthenticatedWatchSportsIdRoute
   '/_authenticated/watch_/tv/$id': typeof AuthenticatedWatchTvIdRoute
   '/_authenticated/watch_/$id/$s/$e': typeof AuthenticatedWatchIdSERoute
 }
@@ -257,6 +276,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/search'
     | '/settings'
+    | '/sports'
     | '/tv'
     | '/api/media'
     | '/api/proxy'
@@ -268,6 +288,7 @@ export interface FileRouteTypes {
     | '/tv/$id'
     | '/watch/$id'
     | '/watch/1280115'
+    | '/watch/sports/$id'
     | '/watch/tv/$id'
     | '/watch/$id/$s/$e'
   fileRoutesByTo: FileRoutesByTo
@@ -282,6 +303,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/search'
     | '/settings'
+    | '/sports'
     | '/tv'
     | '/api/media'
     | '/api/proxy'
@@ -294,6 +316,7 @@ export interface FileRouteTypes {
     | '/tv/$id'
     | '/watch/$id'
     | '/watch/1280115'
+    | '/watch/sports/$id'
     | '/watch/tv/$id'
     | '/watch/$id/$s/$e'
   id:
@@ -309,6 +332,7 @@ export interface FileRouteTypes {
     | '/_authenticated/reels'
     | '/_authenticated/search'
     | '/_authenticated/settings'
+    | '/_authenticated/sports'
     | '/_authenticated/tv'
     | '/api/media'
     | '/api/proxy'
@@ -321,6 +345,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tv_/$id'
     | '/_authenticated/watch_/$id'
     | '/_authenticated/watch_/1280115'
+    | '/_authenticated/watch_/sports/$id'
     | '/_authenticated/watch_/tv/$id'
     | '/_authenticated/watch_/$id/$s/$e'
   fileRoutesById: FileRoutesById
@@ -418,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/sports': {
+      id: '/_authenticated/sports'
+      path: '/sports'
+      fullPath: '/sports'
+      preLoaderRoute: typeof AuthenticatedSportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tv': {
       id: '/_authenticated/tv'
       path: '/tv'
@@ -495,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWatch1280115RouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/watch_/sports/$id': {
+      id: '/_authenticated/watch_/sports/$id'
+      path: '/watch/sports/$id'
+      fullPath: '/watch/sports/$id'
+      preLoaderRoute: typeof AuthenticatedWatchSportsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/watch_/tv/$id': {
       id: '/_authenticated/watch_/tv/$id'
       path: '/watch/tv/$id'
@@ -533,6 +572,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReelsRoute: typeof AuthenticatedReelsRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedSportsRoute: typeof AuthenticatedSportsRoute
   AuthenticatedTvRoute: typeof AuthenticatedTvRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAnimeIdRoute: typeof AuthenticatedAnimeIdRoute
@@ -543,6 +583,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTvIdRoute: typeof AuthenticatedTvIdRoute
   AuthenticatedWatchIdRoute: typeof AuthenticatedWatchIdRouteWithChildren
   AuthenticatedWatch1280115Route: typeof AuthenticatedWatch1280115Route
+  AuthenticatedWatchSportsIdRoute: typeof AuthenticatedWatchSportsIdRoute
   AuthenticatedWatchTvIdRoute: typeof AuthenticatedWatchTvIdRoute
 }
 
@@ -556,6 +597,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReelsRoute: AuthenticatedReelsRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedSportsRoute: AuthenticatedSportsRoute,
   AuthenticatedTvRoute: AuthenticatedTvRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAnimeIdRoute: AuthenticatedAnimeIdRoute,
@@ -566,6 +608,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTvIdRoute: AuthenticatedTvIdRoute,
   AuthenticatedWatchIdRoute: AuthenticatedWatchIdRouteWithChildren,
   AuthenticatedWatch1280115Route: AuthenticatedWatch1280115Route,
+  AuthenticatedWatchSportsIdRoute: AuthenticatedWatchSportsIdRoute,
   AuthenticatedWatchTvIdRoute: AuthenticatedWatchTvIdRoute,
 }
 
