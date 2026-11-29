@@ -34,19 +34,20 @@ describe("sports schedule", () => {
 });
 
 describe("sports provider requests", () => {
-  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.resetModules(); });
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.resetModules(); });
   it("caches the feed for a minute and coalesces concurrent requests", async () => {
     vi.useFakeTimers(); vi.setSystemTime(1795980000000);
-    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, streams: [{ category: "American Football", streams: [rawEvent] }] }) });
-    vi.stubGlobal("fetch", fetch);
+    const feed = await import("@/lib/sports-feed");
+    const request = vi.spyOn(feed, "requestSportsFeed").mockImplementation(async () => ({ events: [event], updatedAt: Date.now(), error: null }));
     const { fetchSportsFeed } = await import("@/lib/sports.server");
     const [first, second] = await Promise.all([fetchSportsFeed(), fetchSportsFeed()]);
     expect(first.events[0]?.id).toBe("32691"); expect(second).toEqual(first);
-    await fetchSportsFeed(); expect(fetch).toHaveBeenCalledTimes(1);
-    vi.setSystemTime(1795980060001); await fetchSportsFeed(); expect(fetch).toHaveBeenCalledTimes(2);
+    await fetchSportsFeed(); expect(request).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(1795980060001); await fetchSportsFeed(); expect(request).toHaveBeenCalledTimes(2);
   });
   it("returns a recoverable error rather than fabricated matches on provider failure", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    const feed = await import("@/lib/sports-feed");
+    vi.spyOn(feed, "requestSportsFeed").mockRejectedValue(new Error("offline"));
     const { fetchSportsFeed } = await import("@/lib/sports.server");
     const result = await fetchSportsFeed();
     expect(result.events).toEqual([]); expect(result.error).toBeTruthy();

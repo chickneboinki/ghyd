@@ -1,5 +1,7 @@
 # Project import
 
+- [ ] Replace incompatible sports embeds with verified free direct sports channels and check real video playback; keep this fix focused.
+
 - [x] Recover failed sports configuration requests with two bounded binary retries and DNS failover; 25 focused tests pass. Report provider refusal instead of silently showing black.
 - [ ] Restore actual sports video: live isolated relay reproduction confirms the provider explicitly rejects browser-enforced sandbox protection. A compatible provider/player is required; do not remove redirect isolation.
 

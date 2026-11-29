@@ -40,6 +40,6 @@ use the editor.
 
 ## Live sports
 - Keep sports schedules in an authenticated, cached server function and a shared query with a validated, credential-free browser fallback only on provider failure; this limits requests while recovering from hosting-specific connectivity failures.
-- Validate provider embeds and force sports playback through the existing relay; this preserves navigation isolation and source-switch cleanup.
+- Serve a curated list of public broadcaster sports HLS channels through a browser-only native/Hls.js player with teardown and bounded error handling; incompatible embeds are excluded rather than weakening navigation isolation.
 - Retry only the sports provider's read-only configuration POST with a buffered binary body; other POSTs are not safe to replay.
 - Fail over DNS resolvers only on lookup failures and reject private answers immediately; address validation must never be bypassed for playback.

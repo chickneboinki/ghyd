@@ -3,18 +3,17 @@ import { recoverSportsFeed, requestSportsFeed } from "@/lib/sports-feed";
 import { type SportsFeed } from "@/lib/sports";
 
 const failed: SportsFeed = { events: [], updatedAt: 1, error: "unavailable" };
-const raw = { success: true, streams: [{ category: "Football", streams: [{ id: 42, name: "Match", starts_at: 100, ends_at: 200, always_live: 0, iframe: "https://taifood-blog.asia/embed/match" }] }] };
 
 afterEach(() => vi.unstubAllGlobals());
 describe("sports connection recovery", () => {
-  it("loads validated matches directly when the server feed fails", async () => {
+  it("recovers with free sports channels without contacting the blocked embed provider", async () => {
     vi.stubGlobal("window", {});
-    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => raw });
+    const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     const result = await recoverSportsFeed(failed);
     expect(result.error).toBeNull();
-    expect(result.events[0]?.id).toBe("42");
-    expect(fetch).toHaveBeenCalledWith("https://api.ppv.st/api/streams", expect.objectContaining({ credentials: "omit", redirect: "follow" }));
+    expect(result.events.map(event => event.id)).toEqual(["red-bull-tv", "fuel-tv"]);
+    expect(fetch).not.toHaveBeenCalled();
   });
   it("does not request another feed after successful server loading", async () => {
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
@@ -28,13 +27,18 @@ describe("sports connection recovery", () => {
     expect(await recoverSportsFeed(failed)).toBe(failed);
     expect(fetch).not.toHaveBeenCalled();
   });
-  it("preserves the previous feed if the browser receives a challenge instead of JSON", async () => {
+  it("only offers direct HTTPS broadcaster playlists, not scripts or embedded players", async () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => { throw new SyntaxError("HTML challenge"); } }));
-    expect(await recoverSportsFeed(failed)).toBe(failed);
+    const feed = await requestSportsFeed();
+    expect(feed.events).toHaveLength(2);
+    for (const event of feed.events) {
+      expect(event.channel).toBe(true);
+      expect(event.sources[0]?.url).toMatch(/^https:\/\/.*\/master\.m3u8$/);
+    }
   });
-  it("rejects unsuccessful provider responses", async () => {
+  it("does not require provider access or credentials to list the channels", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 403 }));
-    await expect(requestSportsFeed()).rejects.toThrow("Sports feed returned 403");
+    expect((await requestSportsFeed()).error).toBeNull();
   });
 });
