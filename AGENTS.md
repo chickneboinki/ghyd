@@ -39,6 +39,7 @@ use the editor.
 - Apply player navigation sandbox CSP at the final relay response hook and dispose frame registrations and listeners on source changes; upstream policies are stripped and obsolete frames must not affect playback.
 
 ## Live sports
+- Reuse the shared player-fullscreen helper for sports controls so fullscreen targets the player and retains existing device compatibility.
 - Keep sports schedules in an authenticated, cached server function and a shared query with a validated, credential-free browser fallback only on provider failure; this limits requests while recovering from hosting-specific connectivity failures.
 - Load validated sports provider embeds directly in an unsandboxed iframe, outside the relay; the provider refuses sandboxed or relayed players, and the user accepted its ads.
 - Retry only the sports provider's read-only configuration POST with a buffered binary body; other POSTs are not safe to replay.
