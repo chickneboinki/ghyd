@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LiveSportsPlayer } from "@/components/fx/LiveSportsPlayer";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
@@ -30,7 +30,9 @@ it("reports a stalled connection after 25 seconds and permits a fresh retry", ()
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
   render(<LiveSportsPlayer src="https://example.com/live.m3u8" title="Sports" />);
-  fireEvent.error(screen.getByLabelText("Sports"));
+  act(() => { vi.advanceTimersByTime(24_999); });
+  expect(screen.queryByRole("alert")).toBeNull();
+  act(() => { vi.advanceTimersByTime(1); });
   expect(screen.getByRole("alert")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(screen.queryByRole("alert")).toBeNull();
