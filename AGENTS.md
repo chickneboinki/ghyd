@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Import architecture
+- Preserve imported TanStack pages and bundled assets while retaining target framework versions and generated Cloud clients; this avoids replacing the fixed source or carrying old backend bindings.
+- Gate content under the shared client-only authenticated layout and keep relay handlers independently authenticated; browser sessions cannot authenticate SSR.
+- Keep username identity records minimal and private, and enforce profile ownership in watch-progress policies; client-supplied profile IDs cannot grant access.

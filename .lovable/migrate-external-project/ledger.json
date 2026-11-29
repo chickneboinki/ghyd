@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "GitHub main",
+    "outcome": "copy current TanStack source",
+    "status": "in_progress",
+    "next_action": "Import files and verify routes"
+  },
+  {
+    "capability": "schema",
+    "source": "drizzle migration",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Apply source schema with access protections"
+  },
+  {
+    "capability": "records",
+    "source": "No record export bundled",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Upload CSV or JSON exports of application tables"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No user export bundled",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Upload original user IDs and emails; verify first-login password setup"
+  },
+  {
+    "capability": "authorization",
+    "source": "Source RLS and authenticated relay",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Apply and test cross-user isolation"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Bundled public assets",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Copy bundled assets; no storage bucket calls detected"
+  },
+  {
+    "capability": "external providers",
+    "source": "TMDB, AniList, embed services",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Configure TMDB_API_KEY and verify providers"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "/api/proxy and /api/media",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Copy and test authenticated access"
+  },
+  {
+    "capability": "callbacks",
+    "source": "Google managed OAuth",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Enable Google and verify user sign-in"
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected in source",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "schedules",
+    "source": "None detected in source",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "secrets",
+    "source": "TMDB_API_KEY required; MEDIA_GRANT_SECRET optional",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Securely supply TMDB key"
+  },
+  {
+    "capability": "cutover",
+    "source": "App not published",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Publish and verify production playback"
+  },
+  {
+    "capability": "verification",
+    "source": "Source tests and browser flows",
+    "outcome": "verify",
+    "status": "in_progress",
+    "next_action": "Run source tests and authenticated write/read checks"
+  }
+]

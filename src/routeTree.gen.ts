@@ -9,50 +9,574 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAnimeRouteImport } from './routes/_authenticated/anime'
+import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
+import { Route as AuthenticatedMoviesRouteImport } from './routes/_authenticated/movies'
+import { Route as AuthenticatedMyListRouteImport } from './routes/_authenticated/my-list'
+import { Route as AuthenticatedPartyRouteImport } from './routes/_authenticated/party'
+import { Route as AuthenticatedProfilesRouteImport } from './routes/_authenticated/profiles'
+import { Route as AuthenticatedReelsRouteImport } from './routes/_authenticated/reels'
+import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedTvRouteImport } from './routes/_authenticated/tv'
+import { Route as ApiMediaRouteImport } from './routes/api/media'
+import { Route as ApiProxyRouteImport } from './routes/api/proxy'
+import { Route as AuthenticatedAnimeIdRouteImport } from './routes/_authenticated/anime_.$id'
+import { Route as AuthenticatedMovieIdRouteImport } from './routes/_authenticated/movie_.$id'
+import { Route as AuthenticatedMovie1280115RouteImport } from './routes/_authenticated/movie_.1280115'
+import { Route as AuthenticatedMovie1458300RouteImport } from './routes/_authenticated/movie_.1458300'
+import { Route as AuthenticatedPartyIdRouteImport } from './routes/_authenticated/party_.$id'
+import { Route as AuthenticatedTvIdRouteImport } from './routes/_authenticated/tv_.$id'
+import { Route as AuthenticatedWatchIdRouteImport } from './routes/_authenticated/watch_.$id'
+import { Route as AuthenticatedWatch1280115RouteImport } from './routes/_authenticated/watch_.1280115'
+import { Route as AuthenticatedWatchTvIdRouteImport } from './routes/_authenticated/watch_.tv.$id'
+import { Route as AuthenticatedWatchIdSERouteImport } from './routes/_authenticated/watch_.$id.$s.$e'
 
-const IndexRoute = IndexRouteImport.update({
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAnimeRoute = AuthenticatedAnimeRouteImport.update({
+  id: '/anime',
+  path: '/anime',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHistoryRoute = AuthenticatedHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMoviesRoute = AuthenticatedMoviesRouteImport.update({
+  id: '/movies',
+  path: '/movies',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMyListRoute = AuthenticatedMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPartyRoute = AuthenticatedPartyRouteImport.update({
+  id: '/party',
+  path: '/party',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfilesRoute = AuthenticatedProfilesRouteImport.update({
+  id: '/profiles',
+  path: '/profiles',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReelsRoute = AuthenticatedReelsRouteImport.update({
+  id: '/reels',
+  path: '/reels',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTvRoute = AuthenticatedTvRouteImport.update({
+  id: '/tv',
+  path: '/tv',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiMediaRoute = ApiMediaRouteImport.update({
+  id: '/api/media',
+  path: '/api/media',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProxyRoute = ApiProxyRouteImport.update({
+  id: '/api/proxy',
+  path: '/api/proxy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAnimeIdRoute = AuthenticatedAnimeIdRouteImport.update({
+  id: '/anime_/$id',
+  path: '/anime/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMovieIdRoute = AuthenticatedMovieIdRouteImport.update({
+  id: '/movie_/$id',
+  path: '/movie/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMovie1280115Route =
+  AuthenticatedMovie1280115RouteImport.update({
+    id: '/movie_/1280115',
+    path: '/movie/1280115',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMovie1458300Route =
+  AuthenticatedMovie1458300RouteImport.update({
+    id: '/movie_/1458300',
+    path: '/movie/1458300',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPartyIdRoute = AuthenticatedPartyIdRouteImport.update({
+  id: '/party_/$id',
+  path: '/party/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTvIdRoute = AuthenticatedTvIdRouteImport.update({
+  id: '/tv_/$id',
+  path: '/tv/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWatchIdRoute = AuthenticatedWatchIdRouteImport.update({
+  id: '/watch_/$id',
+  path: '/watch/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWatch1280115Route =
+  AuthenticatedWatch1280115RouteImport.update({
+    id: '/watch_/1280115',
+    path: '/watch/1280115',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWatchTvIdRoute = AuthenticatedWatchTvIdRouteImport.update({
+  id: '/watch_/tv/$id',
+  path: '/watch/tv/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWatchIdSERoute = AuthenticatedWatchIdSERouteImport.update({
+  id: '/$s/$e',
+  path: '/$s/$e',
+  getParentRoute: () => AuthenticatedWatchIdRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/auth': typeof AuthRoute
+  '/anime': typeof AuthenticatedAnimeRoute
+  '/history': typeof AuthenticatedHistoryRoute
+  '/movies': typeof AuthenticatedMoviesRoute
+  '/my-list': typeof AuthenticatedMyListRoute
+  '/party': typeof AuthenticatedPartyRoute
+  '/profiles': typeof AuthenticatedProfilesRoute
+  '/reels': typeof AuthenticatedReelsRoute
+  '/search': typeof AuthenticatedSearchRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/tv': typeof AuthenticatedTvRoute
+  '/api/media': typeof ApiMediaRoute
+  '/api/proxy': typeof ApiProxyRoute
+  '/anime/$id': typeof AuthenticatedAnimeIdRoute
+  '/movie/$id': typeof AuthenticatedMovieIdRoute
+  '/movie/1280115': typeof AuthenticatedMovie1280115Route
+  '/movie/1458300': typeof AuthenticatedMovie1458300Route
+  '/party/$id': typeof AuthenticatedPartyIdRoute
+  '/tv/$id': typeof AuthenticatedTvIdRoute
+  '/watch/$id': typeof AuthenticatedWatchIdRouteWithChildren
+  '/watch/1280115': typeof AuthenticatedWatch1280115Route
+  '/watch/tv/$id': typeof AuthenticatedWatchTvIdRoute
+  '/watch/$id/$s/$e': typeof AuthenticatedWatchIdSERoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/anime': typeof AuthenticatedAnimeRoute
+  '/history': typeof AuthenticatedHistoryRoute
+  '/movies': typeof AuthenticatedMoviesRoute
+  '/my-list': typeof AuthenticatedMyListRoute
+  '/party': typeof AuthenticatedPartyRoute
+  '/profiles': typeof AuthenticatedProfilesRoute
+  '/reels': typeof AuthenticatedReelsRoute
+  '/search': typeof AuthenticatedSearchRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/tv': typeof AuthenticatedTvRoute
+  '/api/media': typeof ApiMediaRoute
+  '/api/proxy': typeof ApiProxyRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/anime/$id': typeof AuthenticatedAnimeIdRoute
+  '/movie/$id': typeof AuthenticatedMovieIdRoute
+  '/movie/1280115': typeof AuthenticatedMovie1280115Route
+  '/movie/1458300': typeof AuthenticatedMovie1458300Route
+  '/party/$id': typeof AuthenticatedPartyIdRoute
+  '/tv/$id': typeof AuthenticatedTvIdRoute
+  '/watch/$id': typeof AuthenticatedWatchIdRouteWithChildren
+  '/watch/1280115': typeof AuthenticatedWatch1280115Route
+  '/watch/tv/$id': typeof AuthenticatedWatchTvIdRoute
+  '/watch/$id/$s/$e': typeof AuthenticatedWatchIdSERoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/anime': typeof AuthenticatedAnimeRoute
+  '/_authenticated/history': typeof AuthenticatedHistoryRoute
+  '/_authenticated/movies': typeof AuthenticatedMoviesRoute
+  '/_authenticated/my-list': typeof AuthenticatedMyListRoute
+  '/_authenticated/party': typeof AuthenticatedPartyRoute
+  '/_authenticated/profiles': typeof AuthenticatedProfilesRoute
+  '/_authenticated/reels': typeof AuthenticatedReelsRoute
+  '/_authenticated/search': typeof AuthenticatedSearchRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/tv': typeof AuthenticatedTvRoute
+  '/api/media': typeof ApiMediaRoute
+  '/api/proxy': typeof ApiProxyRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/anime_/$id': typeof AuthenticatedAnimeIdRoute
+  '/_authenticated/movie_/$id': typeof AuthenticatedMovieIdRoute
+  '/_authenticated/movie_/1280115': typeof AuthenticatedMovie1280115Route
+  '/_authenticated/movie_/1458300': typeof AuthenticatedMovie1458300Route
+  '/_authenticated/party_/$id': typeof AuthenticatedPartyIdRoute
+  '/_authenticated/tv_/$id': typeof AuthenticatedTvIdRoute
+  '/_authenticated/watch_/$id': typeof AuthenticatedWatchIdRouteWithChildren
+  '/_authenticated/watch_/1280115': typeof AuthenticatedWatch1280115Route
+  '/_authenticated/watch_/tv/$id': typeof AuthenticatedWatchTvIdRoute
+  '/_authenticated/watch_/$id/$s/$e': typeof AuthenticatedWatchIdSERoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/anime'
+    | '/history'
+    | '/movies'
+    | '/my-list'
+    | '/party'
+    | '/profiles'
+    | '/reels'
+    | '/search'
+    | '/settings'
+    | '/tv'
+    | '/api/media'
+    | '/api/proxy'
+    | '/anime/$id'
+    | '/movie/$id'
+    | '/movie/1280115'
+    | '/movie/1458300'
+    | '/party/$id'
+    | '/tv/$id'
+    | '/watch/$id'
+    | '/watch/1280115'
+    | '/watch/tv/$id'
+    | '/watch/$id/$s/$e'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/auth'
+    | '/anime'
+    | '/history'
+    | '/movies'
+    | '/my-list'
+    | '/party'
+    | '/profiles'
+    | '/reels'
+    | '/search'
+    | '/settings'
+    | '/tv'
+    | '/api/media'
+    | '/api/proxy'
+    | '/'
+    | '/anime/$id'
+    | '/movie/$id'
+    | '/movie/1280115'
+    | '/movie/1458300'
+    | '/party/$id'
+    | '/tv/$id'
+    | '/watch/$id'
+    | '/watch/1280115'
+    | '/watch/tv/$id'
+    | '/watch/$id/$s/$e'
+  id:
+    | '__root__'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/anime'
+    | '/_authenticated/history'
+    | '/_authenticated/movies'
+    | '/_authenticated/my-list'
+    | '/_authenticated/party'
+    | '/_authenticated/profiles'
+    | '/_authenticated/reels'
+    | '/_authenticated/search'
+    | '/_authenticated/settings'
+    | '/_authenticated/tv'
+    | '/api/media'
+    | '/api/proxy'
+    | '/_authenticated/'
+    | '/_authenticated/anime_/$id'
+    | '/_authenticated/movie_/$id'
+    | '/_authenticated/movie_/1280115'
+    | '/_authenticated/movie_/1458300'
+    | '/_authenticated/party_/$id'
+    | '/_authenticated/tv_/$id'
+    | '/_authenticated/watch_/$id'
+    | '/_authenticated/watch_/1280115'
+    | '/_authenticated/watch_/tv/$id'
+    | '/_authenticated/watch_/$id/$s/$e'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ApiMediaRoute: typeof ApiMediaRoute
+  ApiProxyRoute: typeof ApiProxyRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/anime': {
+      id: '/_authenticated/anime'
+      path: '/anime'
+      fullPath: '/anime'
+      preLoaderRoute: typeof AuthenticatedAnimeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/history': {
+      id: '/_authenticated/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof AuthenticatedHistoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/movies': {
+      id: '/_authenticated/movies'
+      path: '/movies'
+      fullPath: '/movies'
+      preLoaderRoute: typeof AuthenticatedMoviesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/my-list': {
+      id: '/_authenticated/my-list'
+      path: '/my-list'
+      fullPath: '/my-list'
+      preLoaderRoute: typeof AuthenticatedMyListRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/party': {
+      id: '/_authenticated/party'
+      path: '/party'
+      fullPath: '/party'
+      preLoaderRoute: typeof AuthenticatedPartyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profiles': {
+      id: '/_authenticated/profiles'
+      path: '/profiles'
+      fullPath: '/profiles'
+      preLoaderRoute: typeof AuthenticatedProfilesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reels': {
+      id: '/_authenticated/reels'
+      path: '/reels'
+      fullPath: '/reels'
+      preLoaderRoute: typeof AuthenticatedReelsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/search': {
+      id: '/_authenticated/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AuthenticatedSearchRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tv': {
+      id: '/_authenticated/tv'
+      path: '/tv'
+      fullPath: '/tv'
+      preLoaderRoute: typeof AuthenticatedTvRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/media': {
+      id: '/api/media'
+      path: '/api/media'
+      fullPath: '/api/media'
+      preLoaderRoute: typeof ApiMediaRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/proxy': {
+      id: '/api/proxy'
+      path: '/api/proxy'
+      fullPath: '/api/proxy'
+      preLoaderRoute: typeof ApiProxyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/anime_/$id': {
+      id: '/_authenticated/anime_/$id'
+      path: '/anime/$id'
+      fullPath: '/anime/$id'
+      preLoaderRoute: typeof AuthenticatedAnimeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/movie_/$id': {
+      id: '/_authenticated/movie_/$id'
+      path: '/movie/$id'
+      fullPath: '/movie/$id'
+      preLoaderRoute: typeof AuthenticatedMovieIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/movie_/1280115': {
+      id: '/_authenticated/movie_/1280115'
+      path: '/movie/1280115'
+      fullPath: '/movie/1280115'
+      preLoaderRoute: typeof AuthenticatedMovie1280115RouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/movie_/1458300': {
+      id: '/_authenticated/movie_/1458300'
+      path: '/movie/1458300'
+      fullPath: '/movie/1458300'
+      preLoaderRoute: typeof AuthenticatedMovie1458300RouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/party_/$id': {
+      id: '/_authenticated/party_/$id'
+      path: '/party/$id'
+      fullPath: '/party/$id'
+      preLoaderRoute: typeof AuthenticatedPartyIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tv_/$id': {
+      id: '/_authenticated/tv_/$id'
+      path: '/tv/$id'
+      fullPath: '/tv/$id'
+      preLoaderRoute: typeof AuthenticatedTvIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/watch_/$id': {
+      id: '/_authenticated/watch_/$id'
+      path: '/watch/$id'
+      fullPath: '/watch/$id'
+      preLoaderRoute: typeof AuthenticatedWatchIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/watch_/1280115': {
+      id: '/_authenticated/watch_/1280115'
+      path: '/watch/1280115'
+      fullPath: '/watch/1280115'
+      preLoaderRoute: typeof AuthenticatedWatch1280115RouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/watch_/tv/$id': {
+      id: '/_authenticated/watch_/tv/$id'
+      path: '/watch/tv/$id'
+      fullPath: '/watch/tv/$id'
+      preLoaderRoute: typeof AuthenticatedWatchTvIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/watch_/$id/$s/$e': {
+      id: '/_authenticated/watch_/$id/$s/$e'
+      path: '/$s/$e'
+      fullPath: '/watch/$id/$s/$e'
+      preLoaderRoute: typeof AuthenticatedWatchIdSERouteImport
+      parentRoute: typeof AuthenticatedWatchIdRoute
     }
   }
 }
 
+interface AuthenticatedWatchIdRouteChildren {
+  AuthenticatedWatchIdSERoute: typeof AuthenticatedWatchIdSERoute
+}
+
+const AuthenticatedWatchIdRouteChildren: AuthenticatedWatchIdRouteChildren = {
+  AuthenticatedWatchIdSERoute: AuthenticatedWatchIdSERoute,
+}
+
+const AuthenticatedWatchIdRouteWithChildren =
+  AuthenticatedWatchIdRoute._addFileChildren(AuthenticatedWatchIdRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAnimeRoute: typeof AuthenticatedAnimeRoute
+  AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
+  AuthenticatedMoviesRoute: typeof AuthenticatedMoviesRoute
+  AuthenticatedMyListRoute: typeof AuthenticatedMyListRoute
+  AuthenticatedPartyRoute: typeof AuthenticatedPartyRoute
+  AuthenticatedProfilesRoute: typeof AuthenticatedProfilesRoute
+  AuthenticatedReelsRoute: typeof AuthenticatedReelsRoute
+  AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedTvRoute: typeof AuthenticatedTvRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedAnimeIdRoute: typeof AuthenticatedAnimeIdRoute
+  AuthenticatedMovieIdRoute: typeof AuthenticatedMovieIdRoute
+  AuthenticatedMovie1280115Route: typeof AuthenticatedMovie1280115Route
+  AuthenticatedMovie1458300Route: typeof AuthenticatedMovie1458300Route
+  AuthenticatedPartyIdRoute: typeof AuthenticatedPartyIdRoute
+  AuthenticatedTvIdRoute: typeof AuthenticatedTvIdRoute
+  AuthenticatedWatchIdRoute: typeof AuthenticatedWatchIdRouteWithChildren
+  AuthenticatedWatch1280115Route: typeof AuthenticatedWatch1280115Route
+  AuthenticatedWatchTvIdRoute: typeof AuthenticatedWatchTvIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAnimeRoute: AuthenticatedAnimeRoute,
+  AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
+  AuthenticatedMoviesRoute: AuthenticatedMoviesRoute,
+  AuthenticatedMyListRoute: AuthenticatedMyListRoute,
+  AuthenticatedPartyRoute: AuthenticatedPartyRoute,
+  AuthenticatedProfilesRoute: AuthenticatedProfilesRoute,
+  AuthenticatedReelsRoute: AuthenticatedReelsRoute,
+  AuthenticatedSearchRoute: AuthenticatedSearchRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedTvRoute: AuthenticatedTvRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedAnimeIdRoute: AuthenticatedAnimeIdRoute,
+  AuthenticatedMovieIdRoute: AuthenticatedMovieIdRoute,
+  AuthenticatedMovie1280115Route: AuthenticatedMovie1280115Route,
+  AuthenticatedMovie1458300Route: AuthenticatedMovie1458300Route,
+  AuthenticatedPartyIdRoute: AuthenticatedPartyIdRoute,
+  AuthenticatedTvIdRoute: AuthenticatedTvIdRoute,
+  AuthenticatedWatchIdRoute: AuthenticatedWatchIdRouteWithChildren,
+  AuthenticatedWatch1280115Route: AuthenticatedWatch1280115Route,
+  AuthenticatedWatchTvIdRoute: AuthenticatedWatchTvIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ApiMediaRoute: ApiMediaRoute,
+  ApiProxyRoute: ApiProxyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
