@@ -1,9 +1,8 @@
 # Project import
 
-- [x] Replace incompatible sports embeds with Red Bull TV and FUEL TV direct channels; browser checks show moving video on both, clean switching, and no runtime errors. Signed-in page/device verification remains blocked by unavailable user session.
+- [x] Restore PPV live matches (NFL, soccer, etc.) with direct provider embeds; ads allowed by user choice.
 
 - [x] Recover failed sports configuration requests with two bounded binary retries and DNS failover; 25 focused tests pass. Report provider refusal instead of silently showing black.
-- [x] Restore actual sports video using public broadcaster channels instead of incompatible PPV embeds; redirect isolation remains intact and full match coverage is not claimed.
 
 - [x] Fix sports schedule loading with a validated browser fallback; 15 focused tests pass and real browser recovery returns 51 events. Signed-in device playback remains blocked by unavailable session access.
 

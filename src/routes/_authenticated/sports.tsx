@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/sports")({
 
 function SportsPage() {
   const { data, refetch, isFetching } = useSuspenseQuery(sportsQueryOptions());
-  const [view, setView] = useState<SportsView>("channels");
+  const [view, setView] = useState<SportsView>("live");
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
   const now = Date.now();
@@ -37,7 +37,7 @@ function SportsPage() {
         <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-border px-3 sm:max-w-72 sm:ml-auto"><Search className="size-4 shrink-0 text-muted-foreground" /><input data-no-live-search value={search} onChange={e => setSearch(e.target.value)} aria-label="Search sports" placeholder="Team or competition" className="w-full min-w-0 bg-transparent text-sm outline-none" /></label>
       </div>
       {data.error && <p role="alert" className="mt-5 text-destructive">{data.error}</p>}
-      <div className="my-6 flex items-center justify-between gap-4"><h2 className="text-xl font-bold">{view === "live" ? "On now" : view === "upcoming" ? "Coming up" : "Sports channels"} <span className="text-sm font-normal text-muted-foreground">{events.length}</span></h2><span className="text-xs text-muted-foreground">Free sports TV · {new Date(data.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div>
+      <div className="my-6 flex items-center justify-between gap-4"><h2 className="text-xl font-bold">{view === "live" ? "On now" : view === "upcoming" ? "Coming up" : "Sports channels"} <span className="text-sm font-normal text-muted-foreground">{events.length}</span></h2><span className="text-xs text-muted-foreground">PPV · {new Date(data.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div>
       {events.length === 0 ? <p role="status" className="py-12 text-center text-muted-foreground">{search || category ? "No matches for these filters." : view === "live" ? "No live matches right now." : view === "upcoming" ? "No upcoming matches listed yet." : "No sports channels available right now."}</p> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {events.map(event => <article key={event.id} className="flex min-h-52 flex-col rounded-lg border border-border bg-secondary/20 p-5">
           <div className="mb-5 flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-xs font-bold text-muted-foreground"><Trophy className="size-4 text-accent" />{event.category}</span><span className="text-xs font-bold text-primary">{view === "live" ? "LIVE" : view === "channels" ? "24/7" : new Date(event.startsAt).toLocaleDateString([], { month: "short", day: "numeric" })}</span></div>
