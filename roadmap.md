@@ -1,5 +1,7 @@
 # Project import
 
+- [ ] Fix sports schedule loading with a validated browser fallback and verify provider requests and failure recovery.
+
 - [x] Add live sports guide, sports-only channels, filters, and protected stream selection using PPV; real feed returned 51 events, and 22 focused tests pass.
 - [ ] Verify signed-in sports playback on the user's device: blocked by unavailable user session and previously declined test-account access.
 

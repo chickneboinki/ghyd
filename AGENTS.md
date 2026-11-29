@@ -39,5 +39,5 @@ use the editor.
 - Apply player navigation sandbox CSP at the final relay response hook and dispose frame registrations and listeners on source changes; upstream policies are stripped and obsolete frames must not affect playback.
 
 ## Live sports
-- Keep sports schedules in an authenticated, cached server function with browser-safe DTOs and a shared query; this limits provider requests and keeps external data out of account storage.
+- Keep sports schedules in an authenticated, cached server function and a shared query with a validated, credential-free browser fallback only on provider failure; this limits requests while recovering from hosting-specific connectivity failures.
 - Validate provider embeds and force sports playback through the existing relay; this preserves navigation isolation and source-switch cleanup.

@@ -1,4 +1,5 @@
-import { parseSportsFeed, type SportsFeed } from "./sports";
+import { type SportsFeed } from "./sports";
+import { requestSportsFeed } from "./sports-feed";
 
 let cached: SportsFeed | undefined;
 let pending: Promise<SportsFeed> | undefined;
@@ -7,12 +8,10 @@ export async function fetchSportsFeed(): Promise<SportsFeed> {
   if (pending) return pending;
   pending = (async () => {
     try {
-      const response = await fetch("https://api.ppv.st/api/streams", { headers: { Accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(15_000) });
-      if (!response.ok) throw new Error(`Sports feed returned ${response.status}`);
-      const events = parseSportsFeed(await response.json());
-      cached = { events, updatedAt: Date.now(), error: null };
+      cached = await requestSportsFeed();
       return cached;
     } catch {
+      console.warn("Sports provider request failed: network, HTTP, or invalid feed response");
       return { events: cached?.events ?? [], updatedAt: cached?.updatedAt ?? Date.now(), error: "The sports provider is unavailable right now. Please try again shortly." };
     } finally { pending = undefined; }
   })();
