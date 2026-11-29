@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({
-  signUp: vi.fn().mockResolvedValue({ error: null }),
+  signUp: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
   getUser: vi.fn().mockResolvedValue({ data: { user: null } }),
   onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
 }));
@@ -18,31 +18,30 @@ import { Route } from "@/routes/auth";
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("Username signup", () => {
-  async function signup(email: string) {
+  async function signup(username: string) {
     const Component = Route.options.component;
     if (!Component) throw new Error("Missing auth page");
     render(<Component />);
     fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
-    fireEvent.change(screen.getByPlaceholderText("Username"), { target: { value: "BirchTester" } });
+    fireEvent.change(screen.getByPlaceholderText("Username"), { target: { value: username } });
     fireEvent.change(screen.getByPlaceholderText("Password"), { target: { value: "test-password-123" } });
-    if (email) fireEvent.change(screen.getByPlaceholderText("Email (optional)"), { target: { value: email } });
     fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
     await waitFor(() => expect(auth.signUp).toHaveBeenCalledOnce());
   }
 
   it("creates an account with just username and password", async () => {
-    await signup("");
+    await signup("BirchTester");
     expect(auth.signUp).toHaveBeenCalledWith({
       email: "birchtester@users.birchos.app", password: "test-password-123",
-      options: { data: { username: "birchtester", contact_email: null } },
+      options: { emailRedirectTo: window.location.origin, data: { username: "birchtester" } },
     });
   });
 
-  it("accepts optional contact email without changing username login", async () => {
-    await signup("contact@example.com");
+  it("normalizes case without collecting extra account-profile fields", async () => {
+    await signup("BIRCHtester");
     expect(auth.signUp).toHaveBeenCalledWith({
       email: "birchtester@users.birchos.app", password: "test-password-123",
-      options: { data: { username: "birchtester", contact_email: "contact@example.com" } },
+      options: { emailRedirectTo: window.location.origin, data: { username: "birchtester" } },
     });
   });
 });

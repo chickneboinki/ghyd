@@ -1,10 +1,10 @@
 # Project import
 
-- [ ] Copy current GitHub app and assets without redesigning.
-- [ ] Connect Cloud schema, profiles, history, and parties.
-- [ ] Enable existing sign-in methods and working recovery.
-- [ ] Verify routes, tests, and signed-in data isolation.
-- [ ] Existing data and users: pending exports.
-- [ ] Live catalog and playback: pending TMDB key and provider verification.
-- [ ] Do not add account-profile data; retain source viewing capabilities.
-- [ ] Keep username-only signup with immediate confirmation; no email recovery.
+- [x] Copy current GitHub app and bundled assets without redesigning.
+- [x] Connect Cloud schema, viewing profiles, history, and parties.
+- [x] Keep username-only signup with immediate confirmation and Google; no email recovery.
+- [x] No additional account-profile fields beyond required private username identity.
+- [x] Verify 32 tests, desktop/mobile sign-in, live TMDB lookup, and signed-out relay rejection.
+- [ ] Existing records and users: blocked by missing CSV/JSON exports, including original user IDs and reachable emails.
+- [ ] Signed-in writes, cross-user isolation, and Google flow: blocked by declined test-account access; needs user sign-in.
+- [ ] Production playback/cutover: blocked by missing publication and signed-in provider verification.

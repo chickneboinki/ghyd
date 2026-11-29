@@ -3,15 +3,15 @@
     "capability": "code",
     "source": "GitHub main",
     "outcome": "copy current TanStack source",
-    "status": "in_progress",
-    "next_action": "Import files and verify routes"
+    "status": "verified",
+    "next_action": "Current source imported; preview and all 32 tests pass."
   },
   {
     "capability": "schema",
     "source": "drizzle migration",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Apply source schema with access protections"
+    "status": "verified",
+    "next_action": "Source tables and functions applied; Cloud table list confirmed."
   },
   {
     "capability": "records",
@@ -25,42 +25,42 @@
     "source": "No user export bundled",
     "outcome": "migrate",
     "status": "pending",
-    "next_action": "Upload original user IDs and emails; verify first-login password setup"
+    "next_action": "No exports bundled; import original IDs and verified real emails before linking old records. Username-only accounts without reachable emails need ownership resolution; no old passwords or sessions carry over."
   },
   {
     "capability": "authorization",
     "source": "Source RLS and authenticated relay",
     "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Apply and test cross-user isolation"
+    "status": "pending",
+    "next_action": "Signed-out relay returns 401; policies strengthened; cross-user signed-in check blocked by declined test-account access."
   },
   {
     "capability": "uploaded file bytes",
     "source": "Bundled public assets",
     "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Copy bundled assets; no storage bucket calls detected"
+    "status": "verified",
+    "next_action": "Bundled image paths checked; all referenced site assets exist."
   },
   {
     "capability": "external providers",
     "source": "TMDB, AniList, embed services",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Configure TMDB_API_KEY and verify providers"
+    "next_action": "TMDB real movie lookup verified; signed-in playback and AniList flow remain unverified."
   },
   {
     "capability": "public endpoints",
     "source": "/api/proxy and /api/media",
     "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Copy and test authenticated access"
+    "status": "pending",
+    "next_action": "Signed-out /api/proxy and /api/media return 401; authenticated playback check needs app session."
   },
   {
     "capability": "callbacks",
     "source": "Google managed OAuth",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Enable Google and verify user sign-in"
+    "status": "pending",
+    "next_action": "Google enabled; OAuth round trip requires user sign-in."
   },
   {
     "capability": "webhooks",
@@ -80,8 +80,8 @@
     "capability": "secrets",
     "source": "TMDB_API_KEY required; MEDIA_GRANT_SECRET optional",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Securely supply TMDB key"
+    "status": "verified",
+    "next_action": "TMDB_API_KEY saved securely and real API read succeeded; optional media signing falls back to generated server-only key."
   },
   {
     "capability": "cutover",
@@ -94,7 +94,7 @@
     "capability": "verification",
     "source": "Source tests and browser flows",
     "outcome": "verify",
-    "status": "in_progress",
-    "next_action": "Run source tests and authenticated write/read checks"
+    "status": "pending",
+    "next_action": "32 tests pass; desktop/mobile auth page no overflow or runtime errors; signed-in create/read/update/delete blocked by declined test account."
   }
 ]
