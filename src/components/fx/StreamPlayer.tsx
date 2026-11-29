@@ -38,7 +38,7 @@ export function StreamPlayer({ src: rawSrc, title, frameRef, forceRelay = false 
     const start = setTimeout(() => {
     void import("@/lib/relay/controller").then(m => active ? m.openProxied(iframe, src, () => active, () => {
       if (active) setError("The stream is still unavailable after 3 automatic retries. Try another server in connection settings.");
-    }) : undefined).then(cleanup => { if (active) { stopRecovery = cleanup; playerLog("info", "Birch Relay started"); } else cleanup?.(); }).catch(e => {
+    }, message => { if (active) setError(message); }) : undefined).then(cleanup => { if (active) { stopRecovery = cleanup; playerLog("info", "Birch Relay started"); } else cleanup?.(); }).catch(e => {
       const msg = e instanceof Error ? e.message : "Birch Relay could not start.";
       if (active) { setError(msg); playerLog("error", msg); }
     });

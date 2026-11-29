@@ -25,11 +25,11 @@ async function media(request: Request, method: "GET" | "HEAD") {
   if (!(await verifyGrant(secret, grant))) return new Response("Expired", { status: 403 });
   if (target.length > 8192 || !isPublicTarget(target)) return new Response("Blocked destination", { status: 403 });
   const url = new URL(target);
-  if (url.origin === self.origin || !(await publicDns(url.hostname))) return new Response("Blocked destination", { status: 403 });
   const referer = isPublicTarget(ref) ? ref : `${url.origin}/`;
   const headers = new Headers({ "user-agent": UA, referer, origin: new URL(referer).origin, accept: "*/*" });
   const range = request.headers.get("range"); if (range) headers.set("range", range);
   try {
+    if (url.origin === self.origin || !(await publicDns(url.hostname))) return new Response("Blocked destination", { status: 403 });
     let upstream = await fetch(url.href, { method, headers, redirect: "manual", signal: AbortSignal.timeout(60000) });
     for (let hops = 0; upstream.status >= 300 && upstream.status < 400 && hops < 5; hops++) {
       const loc = upstream.headers.get("location"); if (!loc) break;

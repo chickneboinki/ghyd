@@ -1,5 +1,8 @@
 # Project import
 
+- [x] Recover failed sports configuration requests with two bounded binary retries and DNS failover; 25 focused tests pass. Report provider refusal instead of silently showing black.
+- [ ] Restore actual sports video: live isolated relay reproduction confirms the provider explicitly rejects browser-enforced sandbox protection. A compatible provider/player is required; do not remove redirect isolation.
+
 - [x] Fix sports schedule loading with a validated browser fallback; 15 focused tests pass and real browser recovery returns 51 events. Signed-in device playback remains blocked by unavailable session access.
 
 - [x] Add live sports guide, sports-only channels, filters, and protected stream selection using PPV; real feed returned 51 events, and 22 focused tests pass.

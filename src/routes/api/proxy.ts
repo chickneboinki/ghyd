@@ -51,5 +51,9 @@ export const Route = createFileRoute("/api/proxy")({ server: { handlers: { POST:
       const chunk = await source.read(); if (chunk.done) controller.close(); else controller.enqueue(chunk.value);
     }, cancel() { return source?.cancel(); } });
     return new Response(stream, { headers: { "x-astra-status": "framed", "content-type": "application/octet-stream", "cache-control": "no-store" } });
-  } catch { return new Response("Birch Relay could not load this source.", { status: 502 }); }
+  } catch (error) {
+    // Do not log headers, request bodies, signed stream URLs or account tokens.
+    console.error("Birch Relay request failed", error instanceof Error ? error.name : "UnknownError");
+    return new Response("Birch Relay could not load this source.", { status: 502 });
+  }
 } } } });

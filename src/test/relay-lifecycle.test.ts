@@ -29,13 +29,16 @@ describe("relay frame lifecycle", () => {
     const iframe = document.createElement("iframe");
     document.body.appendChild(iframe);
     const provider = "https://megaplay.buzz/stream/ani/1/1/dub";
-    const dispose = await openProxied(iframe, provider, () => true, vi.fn());
+    const failed = vi.fn();
+    const dispose = await openProxied(iframe, provider, () => true, vi.fn(), failed);
     const set = vi.fn();
     callbacks.get(responseHook)?.({ parsed: { destination: "iframe" } }, { response: { headers: { set } } });
     expect(set).toHaveBeenCalledWith("Content-Security-Policy", "sandbox allow-scripts allow-same-origin allow-forms allow-presentation");
     set.mockClear();
     callbacks.get(responseHook)?.({ parsed: { destination: "video" } }, { response: { headers: { set } } });
     expect(set).not.toHaveBeenCalled();
+    callbacks.get(responseHook)?.({ request: { method: "POST" }, parsed: { destination: "", url: new URL("https://taifood-blog.asia/fetch") } }, { response: { status: 502, headers: { set } } });
+    expect(failed).toHaveBeenCalledTimes(1);
     const win = iframe.contentWindow;
     if (!win || !dispose) throw new Error("Missing player frame");
     const replace = vi.spyOn(win.history, "replaceState").mockImplementation(() => {});
@@ -45,6 +48,8 @@ describe("relay frame lifecycle", () => {
     const oldHistory = win.history;
     const oldReplace = oldHistory.replaceState;
     dispose();
+    callbacks.get(responseHook)?.({ request: { method: "POST" }, parsed: { destination: "", url: new URL("https://taifood-blog.asia/fetch") } }, { response: { status: 502, headers: { set } } });
+    expect(failed).toHaveBeenCalledTimes(1);
     expect(frames).toHaveLength(0);
     expect(iframe.src).toBe("about:blank");
     replace.mockClear();

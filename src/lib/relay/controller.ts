@@ -2,6 +2,7 @@ import { AstraRelayTransport } from "./transport";
 import { playerLog, shortUrl } from "@/lib/player-log";
 import { getPlaybackAutoPrefs, tryAutoSkipInDocument } from "@/lib/playback-automation";
 import { createPlayerRecovery } from "@/lib/player-recovery";
+import { isSportsConfigurationRequest } from "./sports-request";
 
 type Frame = { go: (url: string) => void; hooks: { init: { post: unknown }; fetch: { response: unknown } } };
 type Controller = { wait: () => Promise<void>; createFrame: (iframe: HTMLIFrameElement) => Frame; frames: Frame[]; guardServiceWorkerRevive: boolean };
@@ -54,7 +55,7 @@ async function mediaGrant(): Promise<string> {
     return grant;
   } catch { return ""; }
 }
-export async function openProxied(iframe: HTMLIFrameElement, url: string, active: () => boolean, exhausted: () => void): Promise<(() => void) | undefined> {
+export async function openProxied(iframe: HTMLIFrameElement, url: string, active: () => boolean, exhausted: () => void, failed?: (message: string) => void): Promise<(() => void) | undefined> {
   const [c, grant] = await Promise.all([controller(), mediaGrant()]);
   const referer = `${new URL(url).origin}/`;
   if (!active()) return;
@@ -66,12 +67,16 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
   const clearFrames = () => { for (const cleanup of cleanups) cleanup(); cleanups.clear(); };
   const recovery = createPlayerRecovery({ active: live, reload: () => { clearFrames(); if (live()) frame.go(url); }, exhausted, log: message => playerLog("warn", message) });
   type InitEvent = { window: Window; client: { url: URL } };
-  type ResponseState = { response: { headers: { set: (name: string, value: string) => void } } };
+  type ResponseState = { response: { status?: number; headers: { set: (name: string, value: string) => void } } };
   const runtime = (globalThis as unknown as Record<string, { Tap: { tap: <E, S>(hook: unknown, callback: (event: E, state: S) => void) => void } }>)["$scramjet"];
   playerLog("info", grant ? "Safari media grant ready" : "No Safari media grant (native video will bypass the relay)");
   // Scramjet strips upstream CSP: apply isolation to the final rewritten response.
   // window.top is non-configurable; navigation protection must be browser-enforced.
-  runtime?.Tap.tap<{ parsed: { destination: string } }, ResponseState>(frame.hooks.fetch.response, ({ parsed }, state) => {
+  runtime?.Tap.tap<{ request: { method: string }; parsed: { destination: string; url?: URL } }, ResponseState>(frame.hooks.fetch.response, ({ request, parsed }, state) => {
+    if (!live()) return;
+    if (parsed.url && isSportsConfigurationRequest(parsed.url, request?.method ?? "") && (state.response.status ?? 0) >= 400) {
+      failed?.("The sports provider couldn’t start this stream. Try another stream or reload.");
+    }
     if (["document", "iframe"].includes(parsed.destination)) {
       state.response.headers.set("Content-Security-Policy", "sandbox allow-scripts allow-same-origin allow-forms allow-presentation");
     }
@@ -103,6 +108,14 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
     const skipTimer = window.setInterval(() => {
       if (!live() || win.closed) { window.clearInterval(skipTimer); return; }
       try { tryAutoSkipInDocument(win.document, getPlaybackAutoPrefs()); } catch { /* ignore */ }
+      if (new URL(url).hostname === "taifood-blog.asia") {
+        try {
+          if (/remove sandbox attributes/i.test(win.document.body?.innerText ?? "")) {
+            failed?.("This sports provider refuses protected playback. This stream is unavailable without allowing unsafe redirects.");
+            window.clearInterval(skipTimer);
+          }
+        } catch { /* The previous frame may already be gone. */ }
+      }
     }, 750);
     cleanups.add(() => window.clearInterval(skipTimer));
     // The framextv player asks its stream API for HEVC streams whenever the

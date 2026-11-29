@@ -23,12 +23,19 @@ export function isPublicAddress(address: string): boolean {
 }
 /** Resolve a hostname over DNS-over-HTTPS and require every address to be public. */
 export async function publicDns(hostname: string) {
+  let lookupError: unknown;
+  for (const endpoint of ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]) {
+    try {
   const results = await Promise.all(["A", "AAAA"].map(async type => {
-    const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(hostname)}&type=${type}`, { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(6000) });
+    const response = await fetch(`${endpoint}?name=${encodeURIComponent(hostname)}&type=${type}`, { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(6000) });
     if (!response.ok) throw new Error("DNS failed");
-    const result = await response.json() as { Answer?: { type: number; data: string }[] };
+    const result = await response.json() as { Status?: number; Answer?: { type: number; data: string }[] };
+    if (result.Status !== undefined && result.Status !== 0) throw new Error("DNS lookup failed");
     return (result.Answer ?? []).filter(answer => answer.type === 1 || answer.type === 28).map(answer => answer.data);
   }));
   const addresses = results.flat();
   return addresses.length > 0 && addresses.every(isPublicAddress);
+    } catch (error) { lookupError = error; }
+  }
+  throw lookupError ?? new Error("DNS lookup unavailable");
 }

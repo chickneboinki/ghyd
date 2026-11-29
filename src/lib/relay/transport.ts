@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { playerLog, shortUrl } from "@/lib/player-log";
 import { FIRST_SERVER, orderServers } from "@/lib/server-order";
+import { isSportsConfigurationRequest } from "./sports-request";
 
 type RawHeaders = [string, string][];
 const NULL_BODY = new Set([101, 103, 204, 205, 304]);
@@ -54,11 +55,16 @@ export class AstraRelayTransport {
     }
     // Video players fetch many small segments; one dropped relay request used to
     // stall playback. Retry idempotent reads (GET/HEAD) on transient failures.
-    const retryable = method === "GET" || method === "HEAD";
+    const sportsConfiguration = isSportsConfigurationRequest(remote, method);
+    const retryable = method === "GET" || method === "HEAD" || sportsConfiguration;
+    const retryLimit = sportsConfiguration ? 2 : MAX_RETRIES;
+    // The provider sends binary protobuf, sometimes as a one-shot stream.
+    // Buffer it once so every retry sends identical bytes, not an empty body.
+    const replayBody = sportsConfiguration && body != null ? await new Response(body).arrayBuffer() : body;
     for (let attempt = 0; ; attempt++) {
       try {
-        const res = await this.once(remote, method, body, headers, signal);
-        if (retryable && attempt < MAX_RETRIES && RETRY_STATUS.has(res.status)) {
+        const res = await this.once(remote, method, replayBody, headers, signal);
+        if (retryable && attempt < retryLimit && RETRY_STATUS.has(res.status)) {
           void res.body?.cancel().catch(() => {});
           await retryDelay(backoff(attempt), signal);
           continue;
@@ -126,7 +132,15 @@ export class AstraRelayTransport {
         return res;
       } catch (err) {
         if (!signal?.aborted) playerLog("error", `${method} ${shortUrl(remote)} failed: ${err instanceof Error ? err.message : String(err)}`);
-        if (!retryable || attempt >= MAX_RETRIES || signal?.aborted || (err instanceof RelayHttpError && !RETRY_STATUS.has(err.status))) throw err;
+        if (!retryable || attempt >= retryLimit || signal?.aborted || (err instanceof RelayHttpError && !RETRY_STATUS.has(err.status))) {
+          if (sportsConfiguration && !signal?.aborted && (!(err instanceof RelayHttpError) || RETRY_STATUS.has(err.status))) {
+            // A framed failure reaches this stream's response hook instead of
+            // leaving an unhandled provider promise and a permanently black frame.
+            return { status: 502, statusText: "Bad Gateway", headers: [["content-type", "text/plain"]] as RawHeaders,
+              body: new Blob(["Sports stream configuration unavailable."]).stream() as ReadableStream };
+          }
+          throw err;
+        }
         await retryDelay(backoff(attempt), signal);
       }
     }
