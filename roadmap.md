@@ -1,6 +1,6 @@
 # Project import
 
-- [ ] Fix sports schedule loading with a validated browser fallback and verify provider requests and failure recovery.
+- [x] Fix sports schedule loading with a validated browser fallback; 15 focused tests pass and real browser recovery returns 51 events. Signed-in device playback remains blocked by unavailable session access.
 
 - [x] Add live sports guide, sports-only channels, filters, and protected stream selection using PPV; real feed returned 51 events, and 22 focused tests pass.
 - [ ] Verify signed-in sports playback on the user's device: blocked by unavailable user session and previously declined test-account access.
