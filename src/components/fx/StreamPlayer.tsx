@@ -34,14 +34,17 @@ export function StreamPlayer({ src: rawSrc, title, frameRef }: { src: string; ti
     iframe.addEventListener("load", onLoad);
     if (mode === "none") { iframe.src = src; return () => { active = false; iframe.removeEventListener("load", onLoad); iframe.src = "about:blank"; }; }
     let stopRecovery: (() => void) | undefined;
-    void import("@/lib/relay/controller").then(m => m.openProxied(iframe, src, () => active, () => {
+    // Coalesce rapid source switches and never start an obsolete async import.
+    const start = setTimeout(() => {
+    void import("@/lib/relay/controller").then(m => active ? m.openProxied(iframe, src, () => active, () => {
       if (active) setError("The stream is still unavailable after 3 automatic retries. Try another server in connection settings.");
-    })).then(cleanup => { if (active) { stopRecovery = cleanup; playerLog("info", "Birch Relay started"); } else cleanup?.(); }).catch(e => {
+    }) : undefined).then(cleanup => { if (active) { stopRecovery = cleanup; playerLog("info", "Birch Relay started"); } else cleanup?.(); }).catch(e => {
       const msg = e instanceof Error ? e.message : "Birch Relay could not start.";
       if (active) { setError(msg); playerLog("error", msg); }
     });
+    }, 200);
     const ping = setInterval(() => { void navigator.serviceWorker?.getRegistration("/scramjet/p/").then(reg => reg?.active?.postMessage({ type: "birchos-keepalive" })).catch(() => {}); }, 15000);
-    return () => { active = false; stopRecovery?.(); clearInterval(ping); iframe.removeEventListener("load", onLoad); iframe.src = "about:blank"; };
+    return () => { active = false; clearTimeout(start); stopRecovery?.(); clearInterval(ping); iframe.removeEventListener("load", onLoad); iframe.src = "about:blank"; };
   }, [src, mode, ready, prefs.proxy]);
   return <div>
     <div data-player-wrapper className="relative w-full aspect-video rounded-lg overflow-hidden bg-background ring-1 ring-border">

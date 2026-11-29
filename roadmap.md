@@ -1,5 +1,7 @@
 # Project import
 
+- [x] Prevent playback 404 escapes and stale setups on rapid dub/sub switching; browser relay redirect is blocked, provider history stays intact, and teardown is tested. Live Fire Stick/provider playback still needs user verification.
+
 - [x] Add bounded Error 233404 recovery; 15 focused tests pass and browser test video reloads and resumes. Live provider/Fire Stick verification remains blocked by signed-in access.
 
 - [x] Copy current GitHub app and bundled assets without redesigning.

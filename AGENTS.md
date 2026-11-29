@@ -36,3 +36,4 @@ use the editor.
 
 ## Playback recovery
 - Keep embed-error recovery in a browser-only, per-stream coordinator with bounded retries and cleanup; this prevents unrelated frames and persistent provider failures from causing reload loops.
+- Apply player navigation sandbox CSP at the final relay response hook and dispose frame registrations and listeners on source changes; upstream policies are stripped and obsolete frames must not affect playback.

@@ -3,8 +3,8 @@ import { playerLog, shortUrl } from "@/lib/player-log";
 import { getPlaybackAutoPrefs, tryAutoSkipInDocument } from "@/lib/playback-automation";
 import { createPlayerRecovery } from "@/lib/player-recovery";
 
-type Frame = { go: (url: string) => void; hooks: { init: { post: unknown } } };
-type Controller = { wait: () => Promise<void>; createFrame: (iframe: HTMLIFrameElement) => Frame; setupMessagePort: () => void; guardServiceWorkerRevive: boolean };
+type Frame = { go: (url: string) => void; hooks: { init: { post: unknown }; fetch: { response: unknown } } };
+type Controller = { wait: () => Promise<void>; createFrame: (iframe: HTMLIFrameElement) => Frame; frames: Frame[]; guardServiceWorkerRevive: boolean };
 type Runtime = { Controller: new (options: unknown) => Controller };
 let pending: Promise<Controller> | null = null;
 function script(src: string) {
@@ -59,20 +59,37 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
   const referer = `${new URL(url).origin}/`;
   if (!active()) return;
   c.guardServiceWorkerRevive = false;
-  c.setupMessagePort();
   const frame = c.createFrame(iframe);
-  const recovery = createPlayerRecovery({ active, reload: () => frame.go(url), exhausted, log: message => playerLog("warn", message) });
-  const runtime = (globalThis as unknown as Record<string, { Tap: { tap: (hook: unknown, callback: (event: { window: Window }) => void) => void } }>)["$scramjet"];
+  let disposed = false;
+  const live = () => !disposed && active();
+  const cleanups = new Set<() => void>();
+  const clearFrames = () => { for (const cleanup of cleanups) cleanup(); cleanups.clear(); };
+  const recovery = createPlayerRecovery({ active: live, reload: () => { clearFrames(); if (live()) frame.go(url); }, exhausted, log: message => playerLog("warn", message) });
+  type InitEvent = { window: Window; client: { url: URL } };
+  type ResponseState = { response: { headers: { set: (name: string, value: string) => void } } };
+  const runtime = (globalThis as unknown as Record<string, { Tap: { tap: <E, S>(hook: unknown, callback: (event: E, state: S) => void) => void } }>)["$scramjet"];
   playerLog("info", grant ? "Safari media grant ready" : "No Safari media grant (native video will bypass the relay)");
-  runtime?.Tap.tap(frame.hooks.init.post, ({ window: win }) => {
-    if (!active()) return;
+  // Scramjet strips upstream CSP: apply isolation to the final rewritten response.
+  // window.top is non-configurable; navigation protection must be browser-enforced.
+  runtime?.Tap.tap<{ parsed: { destination: string } }, ResponseState>(frame.hooks.fetch.response, ({ parsed }, state) => {
+    if (["document", "iframe"].includes(parsed.destination)) {
+      state.response.headers.set("Content-Security-Policy", "sandbox allow-scripts allow-same-origin allow-forms allow-presentation");
+    }
+  });
+  runtime?.Tap.tap<InitEvent, unknown>(frame.hooks.init.post, ({ window: win, client }) => {
+    if (!live()) return;
+    const listen = (type: string, listener: EventListener, capture = false) => {
+      const guarded: EventListener = event => { if (live()) listener(event); };
+      win.addEventListener(type, guarded, capture);
+      cleanups.add(() => win.removeEventListener(type, guarded, capture));
+    };
     recovery.attach(win);
     // Read real playback time from the relay's video, including paused/seeked playback.
     let reportedAt = 0;
     for (const event of ["timeupdate", "pause", "seeked", "ended"]) {
-      win.addEventListener(event, e => {
+      listen(event, e => {
         const media = e.target as HTMLMediaElement | null;
-        if (!active() || !media || !Number.isFinite(media.currentTime) || media.currentTime <= 0) return;
+        if (!live() || !media || !Number.isFinite(media.currentTime) || media.currentTime <= 0) return;
         if (event === "timeupdate" && Date.now() - reportedAt < 1000) return;
         reportedAt = Date.now();
         window.dispatchEvent(new CustomEvent("birchos-playback", { detail: {
@@ -84,9 +101,10 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
     }
     // Watch for player Skip Intro / Skip Outro buttons and auto-click when enabled.
     const skipTimer = window.setInterval(() => {
-      if (!active() || win.closed) { window.clearInterval(skipTimer); return; }
+      if (!live() || win.closed) { window.clearInterval(skipTimer); return; }
       try { tryAutoSkipInDocument(win.document, getPlaybackAutoPrefs()); } catch { /* ignore */ }
     }, 750);
+    cleanups.add(() => window.clearInterval(skipTimer));
     // The framextv player asks its stream API for HEVC streams whenever the
     // browser claims HEVC support (iPad Safari does, desktop Chrome usually
     // does not). Those requests come back empty, so the player gave up and
@@ -108,11 +126,11 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
       const ok = (t: string) => { try { return !!w.MediaSource?.isTypeSupported(t); } catch { return false; } };
       playerLog("info", `Browser: MediaSource=${!!w.MediaSource} ManagedMediaSource=${!!w.ManagedMediaSource} h264=${ok('video/mp4; codecs="avc1.42E01E,mp4a.40.2"')} hevc=${ok('video/mp4; codecs="hvc1.1.6.L93.B0"')} | ${win.navigator.userAgent.slice(0, 90)}`);
     } catch { /* ignore */ }
-    win.addEventListener("error", e => { const ev = e as ErrorEvent; if (ev.message) playerLog("warn", `Player script error: ${ev.message.slice(0, 160)}`); });
-    win.addEventListener("unhandledrejection", e => playerLog("warn", `Player promise rejected: ${String((e as PromiseRejectionEvent).reason).slice(0, 160)}`));
+    listen("error", e => { const ev = e as ErrorEvent; if (ev.message) playerLog("warn", `Player script error: ${ev.message.slice(0, 160)}`); });
+    listen("unhandledrejection", e => playerLog("warn", `Player promise rejected: ${String((e as PromiseRejectionEvent).reason).slice(0, 160)}`));
     // Diagnostics: media events do not bubble, so listen in the capture phase.
     for (const ev of ["loadstart", "loadedmetadata", "error", "stalled", "waiting", "playing"]) {
-      win.addEventListener(ev, e => {
+      listen(ev, e => {
         const m = e.target as HTMLMediaElement | null;
         if (!m || !("currentSrc" in m)) return;
         const src = m.currentSrc || m.getAttribute?.("src") || "";
@@ -132,7 +150,9 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
       const original = win.history[name];
       try {
         Object.defineProperty(win.history, name, { configurable: true, writable: true, value: function (this: History, state: unknown, unused: string, url?: string | URL | null) {
-          return original.call(this, state, unused, url ?? win.location.href);
+          if (!live()) return;
+          // Keep the provider address, not an already-encoded relay address.
+          return original.call(this, state, unused, url ?? client.url.href);
         } });
       } catch { /* ignore */ }
     }
@@ -172,16 +192,23 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
     for (const name of ["log", "table", "clear", "dir", "dirxml", "debug", "info", "warn", "error", "trace"] as const) {
       try { Object.defineProperty((win as Window & { console: Console }).console, name, { value: quiet, writable: false, configurable: false }); } catch { /* ignore */ }
     }
-    win.addEventListener("click", event => {
+    listen("click", event => {
       const element = event.target;
       const link = element && typeof element === "object" && "closest" in element ? (element as Element).closest("a") : null;
       if (link && ["_blank", "_top", "_parent"].includes(link.target.toLowerCase())) { event.preventDefault(); event.stopImmediatePropagation(); }
     }, true);
-    win.addEventListener("submit", event => {
+    listen("submit", event => {
       const form = event.target as HTMLFormElement | null;
       if (form && ["_blank", "_top", "_parent"].includes(form.target?.toLowerCase())) { event.preventDefault(); event.stopImmediatePropagation(); }
     }, true);
   });
   frame.go(url);
-  return recovery.dispose;
+  return () => {
+    disposed = true;
+    recovery.dispose();
+    clearFrames();
+    const index = c.frames.indexOf(frame);
+    if (index >= 0) c.frames.splice(index, 1);
+    iframe.src = "about:blank";
+  };
 }
