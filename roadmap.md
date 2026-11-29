@@ -1,6 +1,7 @@
 # Project import
 
-- [ ] Add live sports browsing and protected playback using an operating provider; Streamed is closed, replacement feed under verification.
+- [x] Add live sports guide, sports-only channels, filters, and protected stream selection using PPV; real feed returned 51 events, and 22 focused tests pass.
+- [ ] Verify signed-in sports playback on the user's device: blocked by unavailable user session and previously declined test-account access.
 
 - [x] Prevent playback 404 escapes and stale setups on rapid dub/sub switching; browser relay redirect is blocked, provider history stays intact, and teardown is tested. Live Fire Stick/provider playback still needs user verification.
 

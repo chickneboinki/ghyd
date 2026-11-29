@@ -2,15 +2,23 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StreamPlayer } from "@/components/fx/StreamPlayer";
 
-const { openProxied } = vi.hoisted(() => ({ openProxied: vi.fn() }));
+const { openProxied, connection } = vi.hoisted(() => ({ openProxied: vi.fn(), connection: { proxy: "birch" } }));
 vi.mock("@/lib/relay/controller", () => ({ openProxied }));
-vi.mock("@/lib/preferences", () => ({ PLAYER_SANDBOX: "", usePreferences: () => ({ proxy: "birch" }) }));
+vi.mock("@/lib/preferences", () => ({ PLAYER_SANDBOX: "", usePreferences: () => connection }));
 vi.mock("@/lib/server-order", () => ({ withPreferredServer: (src: string) => src }));
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); connection.proxy = "birch"; vi.useRealTimers(); vi.clearAllMocks(); });
 const sub = "https://framextv.cc/embed/tv/1/1/1";
 const dub = "https://megaplay.buzz/stream/ani/1/1/dub";
 
 describe("rapid dub/sub switching", () => {
+  it("keeps sports in the protected relay even with direct playback selected", async () => {
+    vi.useFakeTimers(); connection.proxy = "none";
+    openProxied.mockResolvedValue(vi.fn());
+    render(<StreamPlayer src="https://taifood-blog.asia/embed/nfl-network" title="NFL Network" forceRelay />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(openProxied).toHaveBeenCalledTimes(1);
+    expect(openProxied.mock.calls[0]?.[1]).toBe("https://taifood-blog.asia/embed/nfl-network");
+  });
   it("starts only the last selected source", async () => {
     vi.useFakeTimers();
     openProxied.mockResolvedValue(vi.fn());
