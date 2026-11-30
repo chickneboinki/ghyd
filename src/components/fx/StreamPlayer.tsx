@@ -48,7 +48,7 @@ export function StreamPlayer({ src: rawSrc, title, frameRef, forceRelay = false 
   }, [src, mode, ready, prefs.proxy]);
   return <div>
     <div data-player-wrapper className="relative w-full aspect-video rounded-lg overflow-hidden bg-background ring-1 ring-border">
-      <iframe key={`${mode}:${src}`} ref={el => { ref.current = el; if (frameRef) frameRef.current = el; }} title={title} sandbox={mode === "none" ? PLAYER_SANDBOX : undefined} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="origin" />
+      <iframe key={`${mode}:${src}`} data-stream={src} ref={el => { ref.current = el; if (frameRef) frameRef.current = el; }} title={title} sandbox={mode === "none" ? PLAYER_SANDBOX : undefined} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="origin" />
       {error && <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background p-5 text-center"><p>{error}</p><Button asChild variant="outline"><Link to="/settings">Connection settings</Link></Button></div>}
     </div>
     <PlayerLogs />

@@ -7,6 +7,7 @@ import { bingeApiUrl } from "@/lib/server-order";
 import { isPlayerFullscreen, onFullscreenChange, togglePlayerFullscreen } from "@/lib/player-fullscreen";
 import { getPlaybackAutoPrefs, setPlaybackAutoPrefs, type PlaybackAutoPrefs } from "@/lib/playback-automation";
 import { tmdb } from "@/lib/tmdb.functions";
+import { absoluteAnimeEpisode, resolveAnimePlayback } from "@/lib/anime-playback";
 import { img, Player, Rail, Shell } from "./Shell";
 
 const pill = "h-9 px-3.5 rounded-full border border-border bg-secondary/50 backdrop-blur text-[13px] font-bold inline-flex items-center gap-1.5 hover:bg-secondary transition-colors";
@@ -50,7 +51,8 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, children }: {
       if (m) last.current = { time: m.time, duration: m.duration || last.current.duration };
     };
     const onPlayback = (event: Event) => {
-      const data = (event as CustomEvent<{ time: number; duration: number; flush: boolean; ended?: boolean }>).detail;
+      const data = (event as CustomEvent<{ time: number; duration: number; flush: boolean; ended?: boolean; stream?: string }>).detail;
+      if (!data || !frameRef.current || typeof data.stream !== "string" || data.stream !== frameRef.current.dataset["stream"]) return;
       const m = parsePlayerMessage(data);
       if (!m) return;
       last.current = { time: m.time, duration: m.duration || last.current.duration };
@@ -59,7 +61,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, children }: {
         keepFullscreenRef.current = false;
         if (!isPlayerFullscreen(frameRef.current)) void togglePlayerFullscreen(frameRef.current);
       }
-      const atEnd = Boolean(data.ended) || (m.duration > 60 && m.time >= m.duration - 2);
+      const atEnd = Boolean(data.ended) && m.duration > 60;
       if (type === "tv" && atEnd && autoPrefsRef.current.autoNextEpisode && nextEpisode && !advancedRef.current) {
         advancedRef.current = true;
         keepFullscreenRef.current = isPlayerFullscreen(frameRef.current);
@@ -79,7 +81,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, children }: {
     const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: "query($q:String){Media(search:$q,type:ANIME){id}}", variables: { q: aniName } }) });
     return ((await r.json())?.data?.Media?.id as number | undefined) ?? null;
   } });
-  // Every title/episode starts on SUB; DUB only plays after the viewer picks it.
+  // Keep the chosen audio and source when advancing within the same title.
   const [audio, setAudio] = useState<"sub" | "dub">("sub");
   const [source, setSource] = useState<"framextv" | "bingeapi">("framextv");
   const frameRef = useRef<HTMLIFrameElement | null>(null);
@@ -93,10 +95,18 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, children }: {
     const result = await togglePlayerFullscreen(frameRef.current);
     if (result === "unsupported") setIsFull(false);
   };
-  useEffect(() => { setAudio("sub"); setSource("framextv"); }, [id, s, e]);
+  useEffect(() => { setAudio("sub"); setSource("framextv"); }, [id]);
   const aniId = ani.data;
+  const absoluteEpisode = absoluteAnimeEpisode(d?.seasons ?? [], s ?? 1, e ?? 1);
+  const dub = useQuery({
+    queryKey: ["anime-playback", aniId, absoluteEpisode],
+    enabled: source === "framextv" && isAnime && audio === "dub" && !!aniId && absoluteEpisode !== null,
+    staleTime: Infinity,
+    queryFn: () => aniId && absoluteEpisode !== null ? resolveAnimePlayback(aniId, absoluteEpisode) : null,
+  });
+  const waitingForDub = source === "framextv" && isAnime && audio === "dub" && !dub.data;
   if (source === "bingeapi") src = bingeApiUrl(type, id, s, e);
-  else if (isAnime && aniId && audio === "dub") src = `https://megaplay.buzz/stream/ani/${aniId}/${e ?? 1}/dub`;
+  else if (isAnime && dub.data && audio === "dub") src = `https://megaplay.buzz/stream/ani/${dub.data.id}/${dub.data.episode}/dub`;
   const startAt = fresh ? 0 : Math.floor(resume);
   const playSrc = startAt > 5 ? `${src}${src.includes("?") ? "&" : "?"}progress=${startAt}&t=${startAt}` : src;
   const party = async () => { if (!d) return; try { const p = await createParty({ media_type: type, media_id: id, title, poster: d.poster_path, is_private: false, ...(type === "tv" ? { season: s ?? 1, episode: e ?? 1 } : {}) }); navigate({ to: "/party/$id", params: { id: p.id } }); } catch { /* signed out */ } };
@@ -132,7 +142,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, children }: {
           </div>
           {source === "framextv" && isAnime && aniId && <div className="inline-flex rounded-full border border-border bg-secondary/50 p-1">{(["sub", "dub"] as const).map(a => <button key={a} onClick={() => setAudio(a)} className={`h-8 px-4 rounded-full text-[13px] font-bold uppercase ${audio === a ? "bg-foreground text-background" : "text-muted-foreground"}`}>{a}</button>)}</div>}
         </div>
-        <div className="mt-4"><Player key={key} src={playSrc} title="BirchOS TV Stream Player" frameRef={frameRef} /></div>
+        <div className="mt-4">{waitingForDub ? <p className="py-20 text-center text-muted-foreground">{dub.isError || (dub.isFetched && !dub.data) || absoluteEpisode === null ? "DUB is unavailable for this episode." : "Loading…"}</p> : <Player key={key} src={playSrc} title="BirchOS TV Stream Player" frameRef={frameRef} />}</div>
         <div className="mt-3 flex items-center gap-3 flex-wrap">
           <button className={pill} onClick={fullscreen} aria-pressed={isFull}>{isFull ? "⤡ Exit Fullscreen" : "⛶ Fullscreen"}</button>
           <label className={`${pill} cursor-pointer select-none`}>

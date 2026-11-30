@@ -37,6 +37,9 @@ use the editor.
 ## Playback recovery
 - Keep embed-error recovery in a browser-only, per-stream coordinator with bounded retries and cleanup; this prevents unrelated frames and persistent provider failures from causing reload loops.
 - Apply player navigation sandbox CSP at the final relay response hook and dispose frame registrations and listeners on source changes; upstream policies are stripped and obsolete frames must not affect playback.
+- Bind playback events to the active stream and contain iframe self-navigation as well as top-navigation; ads and stale frames must not advance episodes.
+- Resolve anime's absolute episode through the AniList sequel chain and preserve audio/source within a title; season-local episode numbers cannot be reused against the first anime entry.
+- Auto-skip only by verified timestamp seeking, never synthetic provider clicks; skip click handlers may activate ads on TV browsers.
 
 ## Live sports
 - Reuse the shared player-fullscreen helper for sports controls so fullscreen targets the player and retains existing device compatibility.

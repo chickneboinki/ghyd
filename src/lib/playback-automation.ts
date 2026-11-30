@@ -64,8 +64,16 @@ export function tryAutoSkipInDocument(doc: Document | null, prefs: PlaybackAutoP
     if (kind === "outro" && !prefs.autoSkipOutro) continue;
     const style = doc.defaultView?.getComputedStyle?.(el);
     if (style && (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")) continue;
+    // Never synthesize a provider click: its handler can open an ad or replace
+    // the player, especially in Silk. Only seek to an explicit skip timestamp.
+    const raw = el.getAttribute("data-skip-to") ?? el.getAttribute("data-end") ??
+      el.getAttribute("onclick")?.match(/(?:\.seek\(|currentTime\s*=\s*)(\d+(?:\.\d+)?)/)?.[1];
+    const target = raw == null ? NaN : Number(raw);
+    const video = doc.querySelector<HTMLVideoElement>("video");
+    if (!video || !Number.isFinite(target) || target <= video.currentTime ||
+        !Number.isFinite(video.duration) || target > video.duration) continue;
     clickedAt.set(el, now);
-    el.click();
+    video.currentTime = target;
     return kind;
   }
   return null;
@@ -78,12 +86,15 @@ export function computeNextEpisode(
   currentSeasonEpisodeCount?: number,
 ): { s: number; e: number } | null {
   const seasonInfo = seasons.find(x => x.season_number === currentSeason);
-  const total = currentSeasonEpisodeCount ?? seasonInfo?.episode_count ?? 0;
+  const total = currentSeasonEpisodeCount && currentSeasonEpisodeCount > 0
+    ? currentSeasonEpisodeCount : seasonInfo?.episode_count ?? 0;
+  // Missing metadata is not proof that this season has ended.
+  if (total <= 0 || currentEpisode > total) return null;
   if (total > 0 && currentEpisode < total) {
     return { s: currentSeason, e: currentEpisode + 1 };
   }
   const nextSeason = seasons
-    .filter(x => x.season_number > currentSeason)
+    .filter(x => x.season_number > currentSeason && (x.episode_count ?? 0) > 0)
     .sort((a, b) => a.season_number - b.season_number)[0];
   if (nextSeason) {
     return { s: nextSeason.season_number, e: 1 };

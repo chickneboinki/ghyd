@@ -3,6 +3,7 @@ import { playerLog, shortUrl } from "@/lib/player-log";
 import { getPlaybackAutoPrefs, tryAutoSkipInDocument } from "@/lib/playback-automation";
 import { createPlayerRecovery } from "@/lib/player-recovery";
 import { isSportsConfigurationRequest } from "./sports-request";
+import { containPlayerNavigation, isSamePlayerDocument, type NavigationClient } from "@/lib/player-navigation";
 
 type Frame = { go: (url: string) => void; hooks: { init: { post: unknown }; fetch: { response: unknown } } };
 type Controller = { wait: () => Promise<void>; createFrame: (iframe: HTMLIFrameElement) => Frame; frames: Frame[]; guardServiceWorkerRevive: boolean };
@@ -66,7 +67,7 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
   const cleanups = new Set<() => void>();
   const clearFrames = () => { for (const cleanup of cleanups) cleanup(); cleanups.clear(); };
   const recovery = createPlayerRecovery({ active: live, reload: () => { clearFrames(); if (live()) frame.go(url); }, exhausted, log: message => playerLog("warn", message) });
-  type InitEvent = { window: Window; client: { url: URL } };
+  type InitEvent = { window: Window; client: NavigationClient; isTopLevel?: boolean };
   type ResponseState = { response: { status?: number; headers: { set: (name: string, value: string) => void } } };
   const runtime = (globalThis as unknown as Record<string, { Tap: { tap: <E, S>(hook: unknown, callback: (event: E, state: S) => void) => void } }>)["$scramjet"];
   playerLog("info", grant ? "Safari media grant ready" : "No Safari media grant (native video will bypass the relay)");
@@ -89,18 +90,21 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
       cleanups.add(() => win.removeEventListener(type, guarded, capture));
     };
     recovery.attach(win);
+    const playerDocument = new URL(client.url);
+    cleanups.add(containPlayerNavigation(client));
     // Read real playback time from the relay's video, including paused/seeked playback.
     let reportedAt = 0;
     for (const event of ["timeupdate", "pause", "seeked", "ended"]) {
       listen(event, e => {
         const media = e.target as HTMLMediaElement | null;
-        if (!live() || !media || !Number.isFinite(media.currentTime) || media.currentTime <= 0) return;
+        if (!live() || !media || media.tagName !== "VIDEO" || media.closest?.(".jw-flag-ads, [data-ad]") || !Number.isFinite(media.currentTime) || media.currentTime <= 0) return;
         if (event === "timeupdate" && Date.now() - reportedAt < 1000) return;
         reportedAt = Date.now();
         window.dispatchEvent(new CustomEvent("birchos-playback", { detail: {
           time: media.currentTime, duration: Number.isFinite(media.duration) ? media.duration : 0,
           flush: event !== "timeupdate",
           ended: event === "ended",
+          stream: url,
         } }));
       }, true);
     }
@@ -208,11 +212,11 @@ export async function openProxied(iframe: HTMLIFrameElement, url: string, active
     listen("click", event => {
       const element = event.target;
       const link = element && typeof element === "object" && "closest" in element ? (element as Element).closest("a") : null;
-      if (link && ["_blank", "_top", "_parent"].includes(link.target.toLowerCase())) { event.preventDefault(); event.stopImmediatePropagation(); }
+      if (link && (["_blank", "_top", "_parent"].includes(link.target.toLowerCase()) || !isSamePlayerDocument(link.href, playerDocument))) { event.preventDefault(); event.stopImmediatePropagation(); }
     }, true);
     listen("submit", event => {
       const form = event.target as HTMLFormElement | null;
-      if (form && ["_blank", "_top", "_parent"].includes(form.target?.toLowerCase())) { event.preventDefault(); event.stopImmediatePropagation(); }
+      if (form) { event.preventDefault(); event.stopImmediatePropagation(); }
     }, true);
   });
   frame.go(url);

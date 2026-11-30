@@ -1,5 +1,7 @@
 # Project import
 
+- [x] Correct sequential auto-next, preserve selected audio/source, resolve anime season offsets/sequels, and contain in-player ad navigation; 13 focused checks pass. Fire TV hardware playback is unverified; no lengthy video testing performed.
+
 - [x] Restore PPV live matches (NFL, soccer, etc.) with direct provider embeds; ads allowed by user choice.
 
 - [x] Recover failed sports configuration requests with two bounded binary retries and DNS failover; 25 focused tests pass. Report provider refusal instead of silently showing black.
